@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Code2 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { getJob, getMeta, startJob, type Job, type Meta } from "./api";
+import { getMeta, runStream, type Job, type Meta } from "./api";
 import Running from "./components/Running";
 import Setup, { type RunRequest } from "./components/Setup";
 import { ease } from "./components/ui";
@@ -31,17 +31,21 @@ export default function App() {
   useEffect(() => { getMeta().then(setMeta).catch((e) => setError(`Cannot reach the SHIFT API: ${e.message}`)); }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const poll = (id: string) => {
-    getJob(id).then((j) => {
-      setJob(j);
-      if (j.status === "running") timer.current = window.setTimeout(() => poll(id), 600);
-      else if (j.status === "done") timer.current = window.setTimeout(() => { setView("results"); window.scrollTo({ top: 0 }); }, 700);
-    }).catch((e) => setError(e.message));
-  };
-
   const run = async ({ form, title }: RunRequest) => {
-    setError(null); setTitle(title); setJob(null); setView("running"); window.scrollTo({ top: 0, behavior: "smooth" });
-    try { const { id } = await startJob(form); poll(id); } catch (e) { setError((e as Error).message); setView("setup"); }
+    setError(null); setTitle(title); setView("running"); window.scrollTo({ top: 0, behavior: "smooth" });
+    const state: Job = { id: "", status: "running", stage: "profile", progress: 0, detail: "Uploading", error: null, result: null, elapsed: 0 };
+    setJob(state);
+    try {
+      await runStream(form, (e) => {
+        if (e.type === "progress") Object.assign(state, { stage: e.stage, progress: e.progress, detail: e.detail, elapsed: e.elapsed });
+        else if (e.type === "heartbeat") state.elapsed = e.elapsed;
+        else if (e.type === "result") Object.assign(state, { status: "done", stage: "done", progress: 1, detail: "Complete", result: e.report, elapsed: e.elapsed });
+        else if (e.type === "error") Object.assign(state, { status: "error", error: e.error });
+        setJob({ ...state });
+      });
+      if (state.status === "done") timer.current = window.setTimeout(() => { setView("results"); window.scrollTo({ top: 0 }); }, 700);
+      else if (state.status !== "error") throw new Error("The run ended without a report.");
+    } catch (e) { setError((e as Error).message); setView("setup"); }
   };
 
   return (
@@ -67,7 +71,7 @@ export default function App() {
           {view === "setup" && meta && <Setup meta={meta} onRun={run} />}
           {view === "setup" && !meta && !error && <div className="mx-auto mt-32 h-40 max-w-3xl rounded-2xl shimmer" />}
           {view === "running" && <Running job={job} title={title} />}
-          {view === "results" && job?.result && <Suspense fallback={<div className="mx-auto mt-24 h-40 max-w-5xl rounded-2xl shimmer" />}><Results r={job.result} jobId={job.id} title={title} onReset={() => { setView("setup"); setJob(null); }} /></Suspense>}
+          {view === "results" && job?.result && <Suspense fallback={<div className="mx-auto mt-24 h-40 max-w-5xl rounded-2xl shimmer" />}><Results r={job.result} title={title} onReset={() => { setView("setup"); setJob(null); }} /></Suspense>}
         </motion.main>
       </AnimatePresence>
       <footer className="border-t border-line/70 py-8 text-center text-xs text-fog">SHIFT · local-first model stress testing · no data leaves this machine</footer>

@@ -1,0 +1,9 @@
+# Local extras: web server, Streamlit interface, Parquet files and tests.
+uvicorn>=0.27
+streamlit>=1.32
+plotly>=5.18
+pyarrow>=14
+pytest>=8
+httpx>=0.27
+# optional: PyTorch models (.pt2 / TorchScript)
+# torch>=2.1

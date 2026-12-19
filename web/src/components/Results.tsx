@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { AlertOctagon, Download, FileJson, Fingerprint, RotateCcw, ShieldCheck, Zap } from "lucide-react";
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from "recharts";
-import type { Report, ScenarioRow } from "../api";
+import { downloadJson, downloadZip, type Report, type ScenarioRow } from "../api";
 import { Button, CountUp, Panel, PanelHead, Stat, cx, ease, fmt, label, pct, stress } from "./ui";
 
 const SEV = ["low", "medium", "high", "observed"];
@@ -177,7 +177,7 @@ function Analysis({ r }: { r: Report }) {
   );
 }
 
-export default function Results({ r, jobId, title, onReset }: { r: Report; jobId: string; title: string; onReset: () => void }) {
+export default function Results({ r, title, onReset }: { r: Report; title: string; onReset: () => void }) {
   const s = r.summary;
   const repro = r.reproducibility;
   return (
@@ -185,8 +185,8 @@ export default function Results({ r, jobId, title, onReset }: { r: Report; jobId
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-fog">Report · <span className="text-snow">{title}</span> · <span className="capitalize">{s.task}</span></div>
         <div className="flex gap-2">
-          <a href={`/api/jobs/${jobId}/report.json`}><Button variant="ghost"><FileJson className="size-4" />JSON</Button></a>
-          <a href={`/api/jobs/${jobId}/report.zip`}><Button variant="ghost"><Download className="size-4" />CSV bundle</Button></a>
+          <Button variant="ghost" onClick={() => downloadJson(r)}><FileJson className="size-4" />JSON</Button>
+          <Button variant="ghost" onClick={() => void downloadZip(r)}><Download className="size-4" />CSV bundle</Button>
           <Button onClick={onReset}><RotateCcw className="size-4" />New test</Button>
         </div>
       </div>

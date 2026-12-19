@@ -37,5 +37,41 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const getMeta = () => call<Meta>("/meta");
 export const profile = (fd: FormData) => call<{ profile: Profile; columns: string[]; preview: Record<string, unknown>[] }>("/profile", { method: "POST", body: fd });
-export const startJob = (fd: FormData) => call<{ id: string }>("/jobs", { method: "POST", body: fd });
-export const getJob = (id: string) => call<Job>(`/jobs/${id}`);
+export type RunEvent = { type: "progress" | "heartbeat" | "result" | "error"; stage?: string; progress?: number; detail?: string; report?: Report; error?: string; elapsed: number };
+
+/** Starts a run and reads the NDJSON stream: progress events, then the final report. */
+export async function runStream(fd: FormData, onEvent: (e: RunEvent) => void): Promise<void> {
+  const r = await fetch("/api/run", { method: "POST", body: fd });
+  if (!r.ok || !r.body) {
+    const body = await r.json().catch(() => ({}));
+    throw new Error(body.detail ?? `Request failed (${r.status})`);
+  }
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (line) onEvent(JSON.parse(line));
+    }
+  }
+}
+
+function save(blob: Blob, name: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+export const downloadJson = (r: Report) => save(new Blob([JSON.stringify(r, null, 2)], { type: "application/json" }), "shift_report.json");
+export async function downloadZip(r: Report) {
+  const res = await fetch("/api/export", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(r) });
+  if (!res.ok) throw new Error("Export failed");
+  save(await res.blob(), "shift_report.zip");
+}
