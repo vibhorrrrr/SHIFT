@@ -54,7 +54,7 @@ export default function App() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <button onClick={() => setView("setup")} aria-label="SHIFT home"><Logo /></button>
           <div className="flex items-center gap-4 text-xs text-fog">
-            <span className="hidden items-center gap-2 sm:inline-flex"><span className={`size-1.5 rounded-full ${meta ? "bg-calm" : "bg-fail"}`} />{meta ? "Engine online · local" : "Engine offline"}</span>
+            <span className="hidden items-center gap-2 sm:inline-flex"><span className={`size-1.5 rounded-full ${meta ? "bg-calm" : "bg-fail"}`} />{meta ? (meta.hosted ? "Engine online · hosted demo" : "Engine online · local") : "Engine offline"}</span>
             <a href="https://github.com/vibhorrrrr/SHIFT" target="_blank" rel="noreferrer" className="hover:text-snow" aria-label="Source on GitHub"><Code2 className="size-4" /></a>
           </div>
         </div>
@@ -74,7 +74,7 @@ export default function App() {
           {view === "results" && job?.result && <Suspense fallback={<div className="mx-auto mt-24 h-40 max-w-5xl rounded-2xl shimmer" />}><Results r={job.result} title={title} onReset={() => { setView("setup"); setJob(null); }} /></Suspense>}
         </motion.main>
       </AnimatePresence>
-      <footer className="border-t border-line/70 py-8 text-center text-xs text-fog">SHIFT · local-first model stress testing · no data leaves this machine</footer>
+      <footer className="border-t border-line/70 px-6 py-8 text-center text-xs text-fog">SHIFT · open-source model stress testing · {meta?.hosted ? <>hosted demo: uploads are processed in memory and not stored. For private data, <a className="text-mist underline-offset-4 hover:underline" href="https://github.com/vibhorrrrr/SHIFT#quick-start">run it locally</a>.</> : "running locally: no data leaves this machine"}</footer>
     </div>
   );
 }

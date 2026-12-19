@@ -1,5 +1,5 @@
 export type Example = { title: string; task: string; target: string; blurb: string };
-export type Meta = { examples: Record<string, Example>; families: string[]; levels: string[]; trust_warning: string };
+export type Meta = { examples: Record<string, Example>; families: string[]; levels: string[]; trust_warning: string; hosted: boolean };
 export type Profile = {
   rows: number; target: string; task: "classification" | "regression";
   kinds: { numerical: string[]; categorical: string[]; datetime: string[] };

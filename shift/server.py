@@ -80,7 +80,8 @@ def health() -> dict:
 
 @app.get("/api/meta")
 def meta() -> dict:
-    return {"examples": EXAMPLES, "families": FAMILIES, "levels": ["low", "medium", "high"], "trust_warning": model.TRUST_WARNING}
+    return {"examples": EXAMPLES, "families": FAMILIES, "levels": ["low", "medium", "high"], "trust_warning": model.TRUST_WARNING,
+            "hosted": bool(os.environ.get("VERCEL") or os.environ.get("SHIFT_HOSTED"))}
 
 
 @app.post("/api/profile")

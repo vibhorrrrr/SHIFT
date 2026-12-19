@@ -107,7 +107,7 @@ export default function Setup({ meta, onRun }: { meta: Meta; onRun: (r: RunReque
       <section className="grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
         <div>
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }} className="inline-flex items-center gap-2 rounded-full border border-line-2 bg-panel px-3 py-1 text-xs text-fog">
-            <span className="size-1.5 animate-pulse rounded-full bg-acid" />Runs locally · no external APIs · offline
+            <span className="size-1.5 animate-pulse rounded-full bg-acid" />{meta.hosted ? "Open source · no external AI APIs · runs locally too" : "Runs locally · no external APIs · offline"}
           </motion.div>
           <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.08, ease }} className="mt-6 text-5xl font-semibold leading-[1.02] tracking-[-0.035em] text-snow md:text-6xl">
             Find where your<br />model <span className="bg-gradient-to-r from-warn via-hot to-fail bg-clip-text text-transparent">breaks</span>.
