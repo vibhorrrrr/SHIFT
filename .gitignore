@@ -7,3 +7,4 @@ examples/*.csv
 examples/*.joblib
 shift_report.json
 shift_report.zip
+graphify-out/
