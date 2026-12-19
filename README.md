@@ -6,21 +6,27 @@ SHIFT finds where a trained model breaks. Give it a dataset and a model; it prof
 
 Local-first: CPU only, no external APIs, no LLM calls, works offline once dependencies are installed.
 
-![SHIFT results: breaking point, ranked failures and stress map](docs/results.webp)
+### [▶ Try the live demo](https://shift-ml.vercel.app) · runs the bundled examples or your own files
+
+![SHIFT results: breaking point, headline numbers, ranked failures and stress map](docs/results.webp)
 
 ## Quick start
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-extra.txt
 python examples/make_examples.py      # two example models from datasets bundled with scikit-learn
 uvicorn api:app --port 8000           # web app at http://localhost:8000
 ```
 
 The built web app ships in `web/dist`, so Python is all you need. Pick a bundled example (breast cancer classification or diabetes regression) or upload your own CSV/Parquet with a scikit-learn model (`.joblib`/`.pkl`) or a PyTorch model exported with `torch.export` (`.pt2`; TorchScript `.pt` also works on PyTorch versions that still include it).
 
-| Set up | Run | Shift tests |
-|---|---|---|
-| ![Setup](docs/setup.webp) | ![Live progress](docs/running.webp) | ![Shift tests](docs/shift-tests.webp) |
+| Pick a model | Live progress |
+|---|---|
+| ![Setup: example models, upload with a pickle trust gate](docs/setup.webp) | ![Running: progress ring and pipeline stages streamed from the engine](docs/running.webp) |
+| **Ranked failures and stress map** | **Covariate shift tests** |
+| ![Ranked failures and a family by severity heatmap](docs/results-ranked.webp) | ![Domain-classifier AUC and per-feature KS tests](docs/shift-tests.webp) |
+| **Vulnerable subgroups** | **Mitigations and reproducibility** |
+| ![Subgroup accuracy gaps](docs/subgroups.webp) | ![Rule-based mitigations and reproducibility record](docs/mitigations.webp) |
 
 Also available:
 
@@ -32,7 +38,9 @@ python -m pytest -q                   # 13 tests
 
 Frontend development (React, Vite, Tailwind, Motion): `cd web && npm install && npm run dev` (proxies `/api` to port 8000); `npm run build` refreshes `web/dist`.
 
-**API.** `GET /api/meta`, `POST /api/profile`, `POST /api/jobs` (runs in the background), `GET /api/jobs/{id}` (stage and progress, then the report), `GET /api/jobs/{id}/report.json|zip`, and a one-shot `POST /stress-test`.
+**API.** `GET /api/meta`, `POST /api/profile`, `POST /api/run` (streams progress as newline-delimited JSON, then the report), `POST /api/export` (CSV bundle from a report), background `POST /api/jobs` + `GET /api/jobs/{id}` for local use, and a one-shot `POST /stress-test`.
+
+**Deployment.** The live demo runs on Vercel: the built web app is served statically and `api/index.py` runs the same FastAPI app as a Python function (see `vercel.json`). Runs are stateless, so nothing is stored between requests. Results on the demo can differ slightly from a local run because the example models are trained with the host's library versions. For private data, run SHIFT locally.
 
 ## What it does
 
