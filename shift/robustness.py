@@ -15,11 +15,13 @@ def score(model: LoadedModel, task: str, X: pd.DataFrame, y: pd.Series) -> dict:
     return evaluate(task, y, pred, proba, model.classes)
 
 
-def run_scenarios(model: LoadedModel, task: str, baseline: dict, scenarios: list[Scenario]) -> pd.DataFrame:
+def run_scenarios(model: LoadedModel, task: str, baseline: dict, scenarios: list[Scenario], tick=None) -> pd.DataFrame:
     """One row per scenario. A model that raises on a scenario is a finding, recorded as a failure."""
     metric = PRIMARY[task]
     rows = []
-    for s in scenarios:
+    for i, s in enumerate(scenarios):
+        if tick:
+            tick(i + 1, len(scenarios), s.id)
         row = {"scenario": s.id, "family": s.family, "severity": s.severity, "kind": s.kind, "description": s.description, "rows": len(s.X)}
         try:
             res = score(model, task, s.X, s.y)
@@ -34,13 +36,16 @@ def run_scenarios(model: LoadedModel, task: str, baseline: dict, scenarios: list
     return df.sort_values("degradation", ascending=False, kind="stable").reset_index(drop=True)
 
 
-def feature_sensitivity(model: LoadedModel, task: str, X: pd.DataFrame, y: pd.Series, kinds: dict, seed: int, repeats: int = 5) -> pd.DataFrame:
+def feature_sensitivity(model: LoadedModel, task: str, X: pd.DataFrame, y: pd.Series, kinds: dict, seed: int, repeats: int = 5, tick=None) -> pd.DataFrame:
     """Permutation importance and noise sensitivity per feature, on the primary metric."""
     metric = PRIMARY[task]
     base = score(model, task, X, y)[metric]
     rng = np.random.default_rng(seed)
     rows = []
-    for c in kinds["numerical"] + kinds["categorical"]:
+    feats = kinds["numerical"] + kinds["categorical"]
+    for i, c in enumerate(feats):
+        if tick:
+            tick(i + 1, len(feats), c)
         perm = []
         for _ in range(repeats):
             Xp = X.copy()

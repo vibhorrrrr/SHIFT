@@ -163,3 +163,22 @@ def test_api_stress_test():
     assert c.post("/stress-test", files=files, data={"target": "y"}).status_code == 400  # untrusted pickle
     r = c.post("/stress-test", files=files, data={"target": "y", "trust_model": "true"})
     assert r.status_code == 200 and r.json()["summary"]["task"] == "regression"
+
+
+def test_api_job_flow_on_example():
+    import time as _t
+    from fastapi.testclient import TestClient
+    from api import app
+
+    c = TestClient(app)
+    assert c.get("/api/meta").json()["examples"]["diabetes"]["task"] == "regression"
+    assert c.post("/api/profile", data={"example": "diabetes"}).json()["profile"]["task"] == "regression"
+    jid = c.post("/api/jobs", data={"example": "diabetes", "target": "progression", "repeats": "1", "levels": '["high"]'}).json()["id"]
+    for _ in range(240):
+        j = c.get(f"/api/jobs/{jid}").json()
+        if j["status"] != "running":
+            break
+        _t.sleep(0.5)
+    assert j["status"] == "done", j.get("error")
+    assert j["result"]["summary"]["scenarios_tested"] > 5
+    assert c.get(f"/api/jobs/{jid}/report.zip").status_code == 200

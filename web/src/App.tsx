@@ -1,0 +1,76 @@
+import { AnimatePresence, motion } from "motion/react";
+import { Code2 } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { getJob, getMeta, startJob, type Job, type Meta } from "./api";
+import Running from "./components/Running";
+import Setup, { type RunRequest } from "./components/Setup";
+import { ease } from "./components/ui";
+
+const Results = lazy(() => import("./components/Results"));
+
+type View = "setup" | "running" | "results";
+
+function Logo() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <svg viewBox="0 0 32 32" className="size-7" aria-hidden><rect width="32" height="32" rx="8" fill="#16191e" stroke="#2a2f37" />
+        <path d="M6 21 L12 21 L15 9 L19 25 L22 15 L26 15" fill="none" stroke="#c8f560" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <span className="text-[15px] font-semibold tracking-[0.18em] text-snow">SHIFT</span>
+    </div>
+  );
+}
+
+export default function App() {
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [view, setView] = useState<View>("setup");
+  const [job, setJob] = useState<Job | null>(null);
+  const [title, setTitle] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => { getMeta().then(setMeta).catch((e) => setError(`Cannot reach the SHIFT API: ${e.message}`)); }, []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const poll = (id: string) => {
+    getJob(id).then((j) => {
+      setJob(j);
+      if (j.status === "running") timer.current = window.setTimeout(() => poll(id), 600);
+      else if (j.status === "done") timer.current = window.setTimeout(() => { setView("results"); window.scrollTo({ top: 0 }); }, 700);
+    }).catch((e) => setError(e.message));
+  };
+
+  const run = async ({ form, title }: RunRequest) => {
+    setError(null); setTitle(title); setJob(null); setView("running"); window.scrollTo({ top: 0, behavior: "smooth" });
+    try { const { id } = await startJob(form); poll(id); } catch (e) { setError((e as Error).message); setView("setup"); }
+  };
+
+  return (
+    <div className="backdrop min-h-dvh">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-ink/70 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+          <button onClick={() => setView("setup")} aria-label="SHIFT home"><Logo /></button>
+          <div className="flex items-center gap-4 text-xs text-fog">
+            <span className="hidden items-center gap-2 sm:inline-flex"><span className={`size-1.5 rounded-full ${meta ? "bg-calm" : "bg-fail"}`} />{meta ? "Engine online · local" : "Engine offline"}</span>
+            <a href="https://github.com/vibhorrrrr/SHIFT" target="_blank" rel="noreferrer" className="hover:text-snow" aria-label="Source on GitHub"><Code2 className="size-4" /></a>
+          </div>
+        </div>
+      </header>
+      <AnimatePresence>
+        {error && (
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto mt-4 max-w-6xl px-6">
+            <div role="alert" className="rounded-xl border border-fail/30 bg-fail/5 px-4 py-3 text-sm text-fail">{error}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence mode="wait">
+        <motion.main key={view} initial={{ opacity: 0, y: 12, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -12, filter: "blur(6px)" }} transition={{ duration: 0.45, ease }}>
+          {view === "setup" && meta && <Setup meta={meta} onRun={run} />}
+          {view === "setup" && !meta && !error && <div className="mx-auto mt-32 h-40 max-w-3xl rounded-2xl shimmer" />}
+          {view === "running" && <Running job={job} title={title} />}
+          {view === "results" && job?.result && <Suspense fallback={<div className="mx-auto mt-24 h-40 max-w-5xl rounded-2xl shimmer" />}><Results r={job.result} jobId={job.id} title={title} onReset={() => { setView("setup"); setJob(null); }} /></Suspense>}
+        </motion.main>
+      </AnimatePresence>
+      <footer className="border-t border-line/70 py-8 text-center text-xs text-fog">SHIFT · local-first model stress testing · no data leaves this machine</footer>
+    </div>
+  );
+}

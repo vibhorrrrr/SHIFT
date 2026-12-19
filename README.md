@@ -6,23 +6,33 @@ SHIFT finds where a trained model breaks. Give it a dataset and a model; it prof
 
 Local-first: CPU only, no external APIs, no LLM calls, works offline once dependencies are installed.
 
+![SHIFT results: breaking point, ranked failures and stress map](docs/results.webp)
+
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
-python examples/make_examples.py      # builds two example models from datasets bundled with scikit-learn
-streamlit run app.py                  # http://localhost:8501
+python examples/make_examples.py      # two example models from datasets bundled with scikit-learn
+uvicorn api:app --port 8000           # web app at http://localhost:8000
 ```
 
-The app opens on a ready-to-run example (breast cancer classification; diabetes regression is one click away). Upload your own CSV/Parquet and a scikit-learn model (`.joblib`/`.pkl`) or a PyTorch model exported with `torch.export` (`.pt2`; TorchScript `.pt` also works on PyTorch versions that still include it).
+The built web app ships in `web/dist`, so Python is all you need. Pick a bundled example (breast cancer classification or diabetes regression) or upload your own CSV/Parquet with a scikit-learn model (`.joblib`/`.pkl`) or a PyTorch model exported with `torch.export` (`.pt2`; TorchScript `.pt` also works on PyTorch versions that still include it).
+
+| Set up | Run | Shift tests |
+|---|---|---|
+| ![Setup](docs/setup.webp) | ![Live progress](docs/running.webp) | ![Shift tests](docs/shift-tests.webp) |
 
 Also available:
 
 ```bash
+streamlit run app.py                  # the simpler Streamlit interface
 python cli.py examples/diabetes_test.csv examples/diabetes_model.joblib --target progression --trust
-uvicorn api:app --port 8001           # POST /stress-test (multipart: dataset, model_file, target, trust_model)
-python -m pytest -q                   # 12 tests
+python -m pytest -q                   # 13 tests
 ```
+
+Frontend development (React, Vite, Tailwind, Motion): `cd web && npm install && npm run dev` (proxies `/api` to port 8000); `npm run build` refreshes `web/dist`.
+
+**API.** `GET /api/meta`, `POST /api/profile`, `POST /api/jobs` (runs in the background), `GET /api/jobs/{id}` (stage and progress, then the report), `GET /api/jobs/{id}/report.json|zip`, and a one-shot `POST /stress-test`.
 
 ## What it does
 
@@ -63,7 +73,9 @@ shift/robustness.py  scenario runs, sensitivity, subgroups
 shift/analysis.py    shift tests, concept-shift experiment, calibration, confidence, counterfactuals
 shift/pipeline.py    end-to-end run with recorded configuration
 shift/report.py      report, mitigations, JSON / CSV export
-app.py · cli.py · api.py · tests/ · examples/
+web/                 React app (Vite, Tailwind, Motion, Recharts), built into web/dist
+api.py               FastAPI: background jobs, reports, serves the web app
+app.py · cli.py · tests/ · examples/
 ```
 
 ## Limits

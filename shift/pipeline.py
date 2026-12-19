@@ -4,6 +4,7 @@ from __future__ import annotations
 import platform
 import time
 from dataclasses import asdict, dataclass, field
+from typing import Callable
 
 import numpy as np
 import pandas as pd
@@ -41,8 +42,12 @@ class Results:
     timings: dict = field(default_factory=dict)
 
 
-def run(df: pd.DataFrame, model: LoadedModel, cfg: Config, reference: pd.DataFrame | None = None) -> Results:
+def run(df: pd.DataFrame, model: LoadedModel, cfg: Config, reference: pd.DataFrame | None = None,
+        progress: Callable[[str, float, str], None] | None = None) -> Results:
+    """`progress(stage, fraction, detail)` is called as the run advances (used by the web UI)."""
     t0 = time.perf_counter()
+    say = progress or (lambda *_: None)
+    say("profile", 0.02, "Profiling the dataset")
     prof = data.profile(df, cfg.target)
     X, y = data.split_xy(df, cfg.target)
     if len(X) > cfg.max_rows:
@@ -53,15 +58,19 @@ def run(df: pd.DataFrame, model: LoadedModel, cfg: Config, reference: pd.DataFra
     task, kinds = prof.task, prof.kinds
     timings = {}
 
+    say("baseline", 0.06, "Scoring the untouched evaluation set")
     base = robustness.score(model, task, X, y)
     timings["baseline"] = time.perf_counter() - t0
-    sens = robustness.feature_sensitivity(model, task, X, y, kinds, cfg.seed, cfg.sensitivity_repeats)
+    say("sensitivity", 0.1, "Permuting features one at a time")
+    sens = robustness.feature_sensitivity(model, task, X, y, kinds, cfg.seed, cfg.sensitivity_repeats,
+                                          lambda i, n, f: say("sensitivity", 0.1 + 0.35 * i / n, f"Permuting {f}"))
     timings["sensitivity"] = time.perf_counter() - t0
     scen = scenarios.generate(X, y, kinds, task, cfg.seed, cfg.families, cfg.levels)
     if not cfg.families or "feature_removal" in cfg.families:
         scen += robustness.removal_scenarios(X, y, kinds, sens)
-    table = robustness.run_scenarios(model, task, base, scen)
+    table = robustness.run_scenarios(model, task, base, scen, lambda i, n, sid: say("scenarios", 0.45 + 0.3 * i / n, f"Scenario {i}/{n}: {sid}"))
     timings["scenarios"] = time.perf_counter() - t0
+    say("analysis", 0.76, "Measuring subgroups and running shift tests")
     groups = robustness.vulnerable_subgroups(model, task, X, y, kinds)
 
     worst_numeric = next((s for s in scen if s.family == "mean_shift" and s.severity == "medium"), None) or (scen[0] if scen else None)
@@ -82,8 +91,10 @@ def run(df: pd.DataFrame, model: LoadedModel, cfg: Config, reference: pd.DataFra
     concept = analysis.concept_shift_experiment(model, task, X, y, kinds, top, cfg.seed) if top else None
     calib = analysis.calibration(model, X, y) if task == "classification" else None
     conf = analysis.confidence_under_shift(model, [("baseline", X, y)] + [(s.id, s.X, s.y) for s in scen]) if task == "classification" else pd.DataFrame()
+    say("analysis", 0.9, "Searching counterfactual perturbations")
     cf = analysis.counterfactuals(model, task, X, kinds, cfg.seed)
     timings["total"] = time.perf_counter() - t0
+    say("report", 0.98, "Assembling the report")
 
     repro = {"shift_version": __version__, "python": platform.python_version(), "seed": cfg.seed,
              "dataset_sha256": data.dataset_hash(df), "evaluation_rows": len(X), "model_type": type(model.estimator).__name__,

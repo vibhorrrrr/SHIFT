@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* SHIFT: a dark instrument panel. One brand accent (lime) for actions and healthy signals;
+   a separate stress scale (amber -> orange -> red) is reserved for degradation severity. */
+@theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  --color-ink: #0a0b0d;
+  --color-panel: #111317;
+  --color-panel-2: #16191e;
+  --color-line: #1f232a;
+  --color-line-2: #2a2f37;
+  --color-fog: #8b93a1;
+  --color-mist: #c9ced6;
+  --color-snow: #f2f4f7;
+
+  --color-acid: #c8f560;
+  --color-acid-dim: #a3cc45;
+  --color-calm: #5ee0b0;
+  --color-warn: #ffb547;
+  --color-hot: #ff7a45;
+  --color-fail: #ff4d5e;
+  --color-iris: #8b9dff;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { background: var(--color-ink); color: var(--color-mist); -webkit-font-smoothing: antialiased; }
+body { min-height: 100dvh; }
+::selection { background: color-mix(in oklab, var(--color-acid) 35%, transparent); color: var(--color-snow); }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* Backdrop: a faint measurement grid with a radial fade, plus fine grain. */
+.backdrop::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 56px 56px; opacity: .35;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+.backdrop::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Panels: hairline border, inner top highlight, soft depth. */
+.panel { background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel)); border: 1px solid var(--color-line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.4), 0 24px 48px -24px rgba(0,0,0,.6); }
+
+/* Spotlight border that follows the cursor (set --x/--y from JS). */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; z-index: -1; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--color-acid) 70%, transparent), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.spotlight:hover::before { opacity: 1; }
+
+.shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.flow { background: linear-gradient(90deg, transparent, var(--color-acid), transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: flow 1.4s var(--ease-out-expo) infinite; }
+@keyframes flow { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+
+:where(a, button, input, select, [role="tab"]):focus-visible { outline: 2px solid var(--color-acid); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

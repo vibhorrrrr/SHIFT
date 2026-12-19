@@ -8,3 +8,4 @@ examples/*.joblib
 shift_report.json
 shift_report.zip
 graphify-out/
+web/node_modules/
