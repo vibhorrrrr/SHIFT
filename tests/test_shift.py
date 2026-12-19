@@ -108,15 +108,23 @@ def test_untrusted_pickle_is_refused(tmp_path):
     assert model.load_model(p, trusted=True).kind == "sklearn"
 
 
-def test_torchscript_model(tmp_path):
+def test_torch_model(tmp_path):
+    """torch.export (.pt2) everywhere; TorchScript too where this PyTorch still ships it."""
     torch = pytest.importorskip("torch")
-    net = torch.nn.Sequential(torch.nn.Linear(2, 2), torch.nn.Softmax(dim=1))
-    path = tmp_path / "net.pt"
-    torch.jit.script(net).save(str(path))
-    m = model.load_model(path)
-    m.feature_names, m.classes = ["a", "b"], [0, 1]
+    net = torch.nn.Sequential(torch.nn.Linear(2, 2), torch.nn.Softmax(dim=1)).eval()
     X = pd.DataFrame({"a": [0.1, 2.0], "b": [1.0, -1.0]})
-    assert m.predict_proba(X).shape == (2, 2) and set(m.predict(X)) <= {0, 1}
+    paths = []
+    p2 = tmp_path / "net.pt2"
+    torch.export.save(torch.export.export(net, (torch.zeros(2, 2),)), str(p2))
+    paths.append(p2)
+    if hasattr(torch.jit, "script"):
+        pt = tmp_path / "net.pt"
+        torch.jit.script(net).save(str(pt))
+        paths.append(pt)
+    for path in paths:
+        m = model.load_model(path)
+        m.feature_names, m.classes = ["a", "b"], [0, 1]
+        assert m.predict_proba(X).shape == (2, 2) and set(m.predict(X)) <= {0, 1}
 
 
 def test_end_to_end_report(mixed):

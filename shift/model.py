@@ -61,23 +61,35 @@ class LoadedModel:
 
         Xn = self._align(X).apply(pd.to_numeric, errors="coerce").fillna(0.0).to_numpy(np.float32)
         with torch.no_grad():
-            return self.estimator(torch.from_numpy(Xn)).cpu().numpy()
+            out = self.estimator(torch.from_numpy(Xn))
+        return (out[0] if isinstance(out, (tuple, list)) else out).cpu().numpy()
 
 
 def load_model(source: str | Path | bytes, name: str = "", trusted: bool = False) -> LoadedModel:
-    """Load a scikit-learn estimator (.pkl/.joblib) or a TorchScript module (.pt/.pth).
+    """Load a scikit-learn estimator (.pkl/.joblib), a torch.export program (.pt2) or a TorchScript
+    module (.pt/.pth, on PyTorch versions that still ship it).
 
-    Pickle-based files require `trusted=True`; TorchScript is loaded with torch.jit (no pickle).
+    Pickle-based files require `trusted=True`; PyTorch formats are loaded without pickle.
     """
     label = (name or str(source)).lower()
     data = source if isinstance(source, (bytes, bytearray)) else _read(source)
-    if label.endswith((".pt", ".pth", ".ts")):
+    if label.endswith(".pt2"):
         import torch
 
         try:
+            program = torch.export.load(io.BytesIO(data))
+        except Exception as e:  # noqa: BLE001
+            raise ModelError(f"Not a torch.export program ({e}). Save with torch.export.save(torch.export.export(model, (example,)), path).") from e
+        return LoadedModel(program.module(), "torch")
+    if label.endswith((".pt", ".pth", ".ts")):
+        import torch
+
+        if not hasattr(torch.jit, "load"):
+            raise ModelError("This PyTorch version has no TorchScript. Export the model with torch.export and upload the .pt2 file.")
+        try:
             module = torch.jit.load(io.BytesIO(data), map_location="cpu").eval()
         except Exception as e:  # noqa: BLE001
-            raise ModelError(f"Not a TorchScript module ({e}). Save with torch.jit.script(model).save(path).") from e
+            raise ModelError(f"Not a TorchScript module ({e}). Save with torch.jit.script(model).save(path), or use torch.export (.pt2).") from e
         return LoadedModel(module, "torch")
     if not trusted:
         raise ModelError(TRUST_WARNING + " Confirm trust to continue.")

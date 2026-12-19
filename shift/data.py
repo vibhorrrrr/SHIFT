@@ -77,7 +77,7 @@ def column_kinds(df: pd.DataFrame, target: str) -> dict[str, list[str]]:
             kinds["datetime"].append(c)
         elif pd.api.types.is_numeric_dtype(s) and not pd.api.types.is_bool_dtype(s):
             kinds["numerical"].append(c)
-        elif s.dtype == object and _looks_like_dates(s):
+        elif (s.dtype == object or pd.api.types.is_string_dtype(s)) and _looks_like_dates(s):
             kinds["datetime"].append(c)
         else:
             kinds["categorical"].append(c)

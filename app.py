@@ -42,10 +42,10 @@ if page == PAGES[0]:
             st.caption("Example models are built locally by examples/make_examples.py from datasets bundled with scikit-learn; the CSV is a held-out test split.")
         else:
             f = st.file_uploader("Dataset (.csv or .parquet)", type=["csv", "parquet"])
-            mf = st.file_uploader("Model (.joblib/.pkl scikit-learn, or .pt TorchScript)", type=["joblib", "pkl", "pickle", "pt", "pth"])
+            mf = st.file_uploader("Model (.joblib/.pkl scikit-learn, .pt2 torch.export, or .pt TorchScript)", type=["joblib", "pkl", "pickle", "pt2", "pt", "pth"])
             path = st.text_input("…or a local model path")
             trusted = False
-            if (mf and not mf.name.endswith((".pt", ".pth"))) or (path and not path.endswith((".pt", ".pth"))):
+            if (mf and not mf.name.endswith((".pt", ".pth", ".pt2"))) or (path and not path.endswith((".pt", ".pth", ".pt2"))):
                 st.warning(TRUST_WARNING)
                 trusted = st.checkbox("I trust this model file")
             df = data.load_dataset(f.getvalue(), f.name) if f else None

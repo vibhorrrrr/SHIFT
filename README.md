@@ -14,7 +14,7 @@ python examples/make_examples.py      # builds two example models from datasets 
 streamlit run app.py                  # http://localhost:8501
 ```
 
-The app opens on a ready-to-run example (breast cancer classification; diabetes regression is one click away). Upload your own CSV/Parquet and a scikit-learn model (`.joblib`/`.pkl`) or a TorchScript model (`.pt`).
+The app opens on a ready-to-run example (breast cancer classification; diabetes regression is one click away). Upload your own CSV/Parquet and a scikit-learn model (`.joblib`/`.pkl`) or a PyTorch model exported with `torch.export` (`.pt2`; TorchScript `.pt` also works on PyTorch versions that still include it).
 
 Also available:
 
@@ -29,7 +29,7 @@ python -m pytest -q                   # 12 tests
 | Step | Details |
 |---|---|
 | **Ingestion** | CSV/Parquet; numerical, categorical and timestamp columns; target and task detection; missing values, duplicates, outliers (3×IQR), class imbalance, and leakage flags (near-perfect correlation or class purity) |
-| **Model loading** | scikit-learn estimators and pipelines; TorchScript modules via `torch.jit.load` (no pickle). Pickle/joblib files are refused unless the user explicitly confirms trust, because they can execute code |
+| **Model loading** | scikit-learn estimators and pipelines; PyTorch `torch.export` programs and TorchScript modules, both loaded without pickle. Pickle/joblib files are refused unless the user explicitly confirms trust, because they can execute code |
 | **Baseline** | Classification: accuracy, precision, recall, F1, ROC-AUC, confusion matrix. Regression: MAE, RMSE, R² |
 | **Scenarios** | Missing values, Gaussian noise, mean shift, scale/unit shift, outliers, categorical swaps, unseen categories, class-prior shift, removal of the most important features, subgroup over-representation, and a temporal split when a timestamp exists. Three severity levels; values stay within realistic bounds (observed ranges, integer columns stay integer) |
 | **Robustness** | Every scenario is scored; relative degradation of the primary metric (F1 or RMSE) is ranked. A scenario that makes the model raise is recorded as a failure, with the error |
@@ -68,6 +68,6 @@ app.py · cli.py · api.py · tests/ · examples/
 
 ## Limits
 
-- Models must accept the dataset's columns as a DataFrame (scikit-learn pipelines are ideal). TorchScript models receive numeric columns only, with non-numeric values set to 0.
+- Models must accept the dataset's columns as a DataFrame (scikit-learn pipelines are ideal). PyTorch models receive numeric columns only, with non-numeric values set to 0.
 - Evaluation is capped at 20,000 sampled rows to keep CPU runs fast; feature sensitivity dominates run time on wide datasets (about 50 s for the 30-feature example).
 - Synthetic shifts approximate real ones; they do not replace monitoring of production data.
