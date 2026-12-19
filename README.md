@@ -1,5 +1,7 @@
 # SHIFT: autonomous ML model stress testing
 
+[![CI](https://github.com/vibhorrrrr/SHIFT/actions/workflows/ci.yml/badge.svg)](https://github.com/vibhorrrrr/SHIFT/actions/workflows/ci.yml)
+
 SHIFT finds where a trained model breaks. Give it a dataset and a model; it profiles the data, generates controlled distribution shifts, re-evaluates the model under each one, ranks the failures, and exports a reproducible report.
 
 Local-first: CPU only, no external APIs, no LLM calls, works offline once dependencies are installed.
