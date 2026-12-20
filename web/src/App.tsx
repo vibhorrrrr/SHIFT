@@ -49,7 +49,7 @@ export default function App() {
 
   return (
     <div className="paper min-h-dvh">
-      <header className="mx-auto max-w-6xl px-4 pt-5 sm:px-8">
+      <header className="wrap pt-5">
         <div className="flex items-center justify-between gap-4 pb-3">
           <button onClick={() => setView("setup")} aria-label="SHIFT home"><Logo /></button>
           <nav className="flex items-center gap-5 text-xs text-graphite">
@@ -63,7 +63,7 @@ export default function App() {
       </header>
       <AnimatePresence>
         {error && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto mt-4 max-w-6xl px-4 sm:px-6">
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="wrap mt-4">
             <div role="alert" className="border-l-2 border-red bg-red-2/30 px-4 py-3 text-sm text-red">{error}</div>
           </motion.div>
         )}
@@ -76,9 +76,9 @@ export default function App() {
           {view === "results" && job?.result && <Suspense fallback={<p className="serif-text mt-24 text-center italic text-graphite">Typesetting the report…</p>}><Results r={job.result} title={title} onReset={() => { setView("setup"); setJob(null); }} /></Suspense>}
         </motion.main>
       </AnimatePresence>
-      <footer className="mx-auto max-w-6xl px-4 pb-10 sm:px-8">
+      <footer className="wrap pb-10">
         <div className="rule-double" />
-        <p className="mt-3 text-xs leading-relaxed text-graphite">SHIFT is open source and uses no external AI services. {meta?.hosted ? <>This is a hosted demo: uploads are processed in memory and not stored. For private data, <a className="text-ink underline underline-offset-4" href="https://github.com/vibhorrrrr/SHIFT#quick-start">run it locally</a>.</> : "Running locally: no data leaves this machine."}</p>
+        <p className="mt-3 text-xs leading-relaxed text-graphite">SHIFT is open source and uses no external AI services. {meta?.hosted ? <>This is a hosted demo: uploads are processed in memory and not stored, and anonymous visit counts are collected without cookies. For private data, <a className="text-ink underline underline-offset-4" href="https://github.com/vibhorrrrr/SHIFT#quick-start">run it locally</a>.</> : "Running locally: no data leaves this machine."}</p>
       </footer>
     </div>
   );

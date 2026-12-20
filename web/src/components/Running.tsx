@@ -26,7 +26,8 @@ function LiveTrace({ p }: { p: number }) {
   return (
     <div className="graph relative overflow-hidden border border-ink">
       <svg viewBox="0 0 600 120" className="block h-32 w-full sm:h-40" preserveAspectRatio="none" aria-hidden>
-        <motion.path d={path} fill="none" stroke="var(--color-ink)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" animate={{ pathLength: Math.max(0.02, p) }} transition={{ duration: 0.8, ease }} />
+        <defs><clipPath id="live-reveal"><motion.rect x="0" y="0" height="120" initial={{ width: 12 }} animate={{ width: Math.max(0.02, p) * 600 }} transition={{ duration: 0.8, ease }} /></clipPath></defs>
+        <path d={path} fill="none" stroke="var(--color-ink)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" clipPath="url(#live-reveal)" />
       </svg>
       <motion.div className="absolute inset-y-0 w-px bg-red" animate={{ left: `${Math.max(0.02, p) * 100}%` }} transition={{ duration: 0.8, ease }}>
         <span className="absolute -left-1 top-1/2 size-2 -translate-y-1/2 rounded-full bg-red" />
@@ -41,7 +42,7 @@ export default function Running({ job, title }: { job: Job | null; title: string
   const stamps = useRef<Record<string, number>>({});
   STAGES.forEach(([k], i) => { if ((current > i || job?.status === "done") && stamps.current[k] == null) stamps.current[k] = job?.elapsed ?? 0; });
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-8 sm:py-16">
+    <div className="wrap !max-w-[1200px] py-10 sm:py-16">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-3">
         <div>
           <p className="smallcaps flex items-center gap-2 text-red"><span className="size-1.5 animate-pulse rounded-full bg-red" />Experiment in progress</p>

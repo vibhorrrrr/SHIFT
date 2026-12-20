@@ -18,8 +18,8 @@ function Seismograph() {
   return (
     <div className="graph relative overflow-hidden border border-ink">
       <svg viewBox="0 0 560 160" className="block h-40 w-full sm:h-48" preserveAspectRatio="none" aria-hidden>
-        <motion.path d={d} fill="none" stroke="var(--color-ink)" strokeWidth="1.6" strokeLinejoin="round"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 3.2, ease: "linear", delay: 0.3 }} vectorEffect="non-scaling-stroke" />
+        <defs><clipPath id="seis-reveal"><motion.rect x="0" y="0" height="160" initial={{ width: 0 }} animate={{ width: 560 }} transition={{ duration: 3.2, ease: "linear", delay: 0.3 }} /></clipPath></defs>
+        <path d={d} fill="none" stroke="var(--color-ink)" strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" clipPath="url(#seis-reveal)" />
         <motion.line x1="360" x2="360" y1="6" y2="154" stroke="var(--color-red)" strokeDasharray="3 4" strokeWidth="1.2" vectorEffect="non-scaling-stroke"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.3 }} />
       </svg>
@@ -109,7 +109,7 @@ export default function Setup({ meta, onRun }: { meta: Meta; onRun: (r: RunReque
   const specimens = [...Object.entries(meta.examples).map(([k, ex]) => ({ k, title: ex.title, blurb: ex.blurb, tag: ex.task })), { k: "upload", title: "Your own model", blurb: "CSV or Parquet, plus a scikit-learn, torch.export or TorchScript model.", tag: "upload" }];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
+    <div className="wrap pb-20">
       <section className="grid gap-8 border-b border-ink py-10 sm:py-14 lg:grid-cols-[1fr_1.05fr] lg:items-end">
         <div>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="smallcaps text-red">A robustness experiment, run in your browser</motion.p>

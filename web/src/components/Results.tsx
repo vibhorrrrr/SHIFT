@@ -169,7 +169,7 @@ export default function Results({ r, title, onReset }: { r: Report; title: strin
   const s = r.summary;
   const repro = r.reproducibility;
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
+    <div className="wrap pb-20">
       <div className="flex flex-wrap items-center justify-end gap-2 pt-6">
         <Button variant="ghost" onClick={() => downloadJson(r)}><FileJson className="size-4" />JSON</Button>
         <Button variant="ghost" onClick={() => void downloadZip(r)}><Download className="size-4" />CSV</Button>
