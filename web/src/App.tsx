@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Code2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { getMeta, runStream, type Job, type Meta } from "./api";
 import Running from "./components/Running";
@@ -12,11 +12,10 @@ type View = "setup" | "running" | "results";
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2.5">
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden><rect width="32" height="32" rx="8" fill="#16191e" stroke="#2a2f37" />
-        <path d="M6 21 L12 21 L15 9 L19 25 L22 15 L26 15" fill="none" stroke="#c8f560" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      <span className="text-[15px] font-semibold tracking-[0.18em] text-snow">SHIFT</span>
-    </div>
+    <span className="flex items-baseline gap-2">
+      <span className="serif text-2xl leading-none tracking-[-0.02em] text-ink">Shift</span>
+      <span className="hidden text-xs italic text-graphite sm:inline">· a laboratory for model robustness</span>
+    </span>
   );
 }
 
@@ -49,32 +48,38 @@ export default function App() {
   };
 
   return (
-    <div className="backdrop min-h-dvh">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-ink/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:h-16 sm:px-6">
+    <div className="paper min-h-dvh">
+      <header className="mx-auto max-w-6xl px-4 pt-5 sm:px-8">
+        <div className="flex items-center justify-between gap-4 pb-3">
           <button onClick={() => setView("setup")} aria-label="SHIFT home"><Logo /></button>
-          <div className="flex items-center gap-4 text-xs text-fog">
-            <span className="hidden items-center gap-2 sm:inline-flex"><span className={`size-1.5 rounded-full ${meta ? "bg-calm" : "bg-fail"}`} />{meta ? (meta.hosted ? "Engine online · hosted demo" : "Engine online · local") : "Engine offline"}</span>
-            <a href="https://github.com/vibhorrrrr/SHIFT" target="_blank" rel="noreferrer" className="hover:text-snow" aria-label="Source on GitHub"><Code2 className="size-4" /></a>
-          </div>
+          <nav className="flex items-center gap-5 text-xs text-graphite">
+            <span className="hidden items-center gap-1.5 sm:inline-flex"><span className={`size-1.5 rounded-full ${meta ? "bg-moss" : "bg-red"}`} />{meta ? (meta.hosted ? "hosted demo" : "running locally") : "engine offline"}</span>
+            <a href="https://github.com/vibhorrrrr/SHIFT" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-ink underline-offset-4 hover:underline">Source<ArrowUpRight className="size-3.5" /></a>
+          </nav>
         </div>
+        <div className="rule-double" />
+        <div className="num flex justify-between py-1 text-[10px] uppercase tracking-[0.14em] text-graphite"><span>Vol. 1 · Distribution shift</span><span>{new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}</span></div>
+        <div className="border-t border-ink" />
       </header>
       <AnimatePresence>
         {error && (
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto mt-4 max-w-6xl px-4 sm:px-6">
-            <div role="alert" className="rounded-xl border border-fail/30 bg-fail/5 px-4 py-3 text-sm text-fail">{error}</div>
+            <div role="alert" className="border-l-2 border-red bg-red-2/30 px-4 py-3 text-sm text-red">{error}</div>
           </motion.div>
         )}
       </AnimatePresence>
       <AnimatePresence mode="wait">
-        <motion.main key={view} initial={{ opacity: 0, y: 12, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -12, filter: "blur(6px)" }} transition={{ duration: 0.45, ease }}>
+        <motion.main key={view} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.45, ease }}>
           {view === "setup" && meta && <Setup meta={meta} onRun={run} />}
-          {view === "setup" && !meta && !error && <div className="mx-auto mt-32 h-40 max-w-3xl rounded-2xl shimmer" />}
+          {view === "setup" && !meta && !error && <p className="serif-text mx-auto mt-32 max-w-3xl px-4 text-center italic text-graphite">Preparing the laboratory…</p>}
           {view === "running" && <Running job={job} title={title} />}
-          {view === "results" && job?.result && <Suspense fallback={<div className="mx-auto mt-24 h-40 max-w-5xl rounded-2xl shimmer" />}><Results r={job.result} title={title} onReset={() => { setView("setup"); setJob(null); }} /></Suspense>}
+          {view === "results" && job?.result && <Suspense fallback={<p className="serif-text mt-24 text-center italic text-graphite">Typesetting the report…</p>}><Results r={job.result} title={title} onReset={() => { setView("setup"); setJob(null); }} /></Suspense>}
         </motion.main>
       </AnimatePresence>
-      <footer className="border-t border-line/70 px-6 py-8 text-center text-xs text-fog">SHIFT · open-source model stress testing · {meta?.hosted ? <>hosted demo: uploads are processed in memory and not stored. For private data, <a className="text-mist underline-offset-4 hover:underline" href="https://github.com/vibhorrrrr/SHIFT#quick-start">run it locally</a>.</> : "running locally: no data leaves this machine"}</footer>
+      <footer className="mx-auto max-w-6xl px-4 pb-10 sm:px-8">
+        <div className="rule-double" />
+        <p className="mt-3 text-xs leading-relaxed text-graphite">SHIFT is open source and uses no external AI services. {meta?.hosted ? <>This is a hosted demo: uploads are processed in memory and not stored. For private data, <a className="text-ink underline underline-offset-4" href="https://github.com/vibhorrrrr/SHIFT#quick-start">run it locally</a>.</> : "Running locally: no data leaves this machine."}</p>
+      </footer>
     </div>
   );
 }

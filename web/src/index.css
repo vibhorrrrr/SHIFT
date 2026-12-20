@@ -1,68 +1,61 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/400-italic.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
-/* SHIFT: a dark instrument panel. One brand accent (lime) for actions and healthy signals;
-   a separate stress scale (amber -> orange -> red) is reserved for degradation severity. */
+/* SHIFT · lab report. Warm paper, black ink, one vermilion for failure.
+   Degradation is drawn as a red ink ramp; healthy results stay in ink. */
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-serif: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-ink: #09090b;
-  --color-panel: #0f1013;
-  --color-panel-2: #131418;
-  --color-line: #1d1f24;
-  --color-line-2: #2a2d33;
-  --color-fog: #8b93a1;
-  --color-mist: #c9ced6;
-  --color-snow: #f2f4f7;
-
-  --color-acid: #c8f560;
-  --color-acid-dim: #a3cc45;
-  --color-calm: #5ee0b0;
-  --color-warn: #ffb547;
-  --color-hot: #ff7a45;
-  --color-fail: #ff4d5e;
-  --color-iris: #8b9dff;
+  --color-paper: #f3efe6;
+  --color-paper-2: #ebe5d8;
+  --color-card: #f8f5ee;
+  --color-ink: #16130f;
+  --color-ink-2: #3a342c;
+  --color-graphite: #6f675b;
+  --color-rule: #d6cebd;
+  --color-rule-2: #bfb5a1;
+  --color-red: #d4361f;
+  --color-red-2: #f2d5cc;
+  --color-ochre: #b7821c;
+  --color-moss: #3f6b4f;
+  --color-marker: #f4e36b;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html { background: var(--color-ink); color: var(--color-mist); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html { background: var(--color-paper); color: var(--color-ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 html, body { overflow-x: clip; }
-body { min-height: 100dvh; }
-::selection { background: color-mix(in oklab, var(--color-acid) 35%, transparent); color: var(--color-snow); }
-.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+body { min-height: 100dvh; font-family: var(--font-sans); }
+::selection { background: var(--color-marker); color: var(--color-ink); }
 
-/* Backdrop: a faint measurement grid with a radial fade, plus fine grain. */
-.backdrop::before {
-  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-  background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
-  background-size: 64px 64px; opacity: .22;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
-}
-.backdrop::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+.serif { font-family: var(--font-serif); font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 0; }
+.serif-text { font-family: var(--font-serif); font-variation-settings: "opsz" 14, "SOFT" 30; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.smallcaps { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500; }
 
-/* Panels: hairline border, inner top highlight, soft depth. */
-/* Panels: flat surface, hairline border, a single top highlight. No drop shadows. */
-.panel { background: var(--color-panel); border: 1px solid var(--color-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.03); min-width: 0; }
+/* Paper: faint fibre grain plus a very light graph grid at the top of the page. */
+.paper::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-/* Spotlight border that follows the cursor (set --x/--y from JS). */
-.spotlight { position: relative; isolation: isolate; }
-.spotlight::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; z-index: -1; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--color-mist) 45%, transparent), transparent 65%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-.spotlight:hover::before { opacity: 1; }
+/* Graph paper for figures (seismograph strip, charts). */
+.graph { background-color: var(--color-card);
+  background-image: linear-gradient(rgba(212,54,31,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(212,54,31,.10) 1px, transparent 1px),
+    linear-gradient(rgba(212,54,31,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(212,54,31,.05) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px; }
 
-.shimmer { background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
-@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+/* Highlighter stroke behind a phrase. */
+.marker { background: linear-gradient(transparent 58%, var(--color-marker) 58%, var(--color-marker) 92%, transparent 92%); padding: 0 .08em; }
 
-.flow { background: linear-gradient(90deg, transparent, var(--color-acid), transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: flow 1.4s var(--ease-out-expo) infinite; }
-@keyframes flow { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+.rule-double { border-top: 3px double var(--color-ink); }
 
-:where(a, button, input, select, [role="tab"]):focus-visible { outline: 2px solid var(--color-acid); outline-offset: 2px; border-radius: 6px; }
+:where(a, button, input, select, [role="tab"]):focus-visible { outline: 2px solid var(--color-red); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
