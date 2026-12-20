@@ -8,7 +8,9 @@ Local-first: CPU only, no external APIs, no LLM calls, works offline once depend
 
 ### [▶ Try the live demo](https://shift-ml.vercel.app) · runs the bundled examples or your own files
 
-![SHIFT results: breaking point, headline numbers, ranked failures and stress map](docs/results.webp)
+![SHIFT results: the verdict with a breaking-point stamp, headline numbers, ranked failures and stress map](docs/results.webp)
+
+The interface is set like a printed lab report: warm paper, black ink, one vermilion for failure, serif headings, numbered sections and figures, and a colophon with everything needed to reproduce the run.
 
 ## Quick start
 
@@ -22,11 +24,11 @@ The built web app ships in `web/dist`, so Python is all you need. Pick a bundled
 
 | Pick a model | Live progress |
 |---|---|
-| ![Setup: example models, upload with a pickle trust gate](docs/setup.webp) | ![Running: progress ring and pipeline stages streamed from the engine](docs/running.webp) |
-| **Ranked failures and stress map** | **Covariate shift tests** |
+| ![Setup: seismograph hero, specimen choice and stress protocol](docs/setup.webp) | ![Running: a trace drawn as real progress streams from the engine, with timed pipeline stages](docs/running.webp) |
+| **Ranked failures and stress map (red ink density)** | **Covariate shift tests** |
 | ![Ranked failures and a family by severity heatmap](docs/results-ranked.webp) | ![Domain-classifier AUC and per-feature KS tests](docs/shift-tests.webp) |
-| **Vulnerable subgroups** | **Mitigations and reproducibility** |
-| ![Subgroup accuracy gaps](docs/subgroups.webp) | ![Rule-based mitigations and reproducibility record](docs/mitigations.webp) |
+| **Vulnerable subgroups** | **Recommendations and colophon** |
+| ![Subgroup accuracy gaps](docs/subgroups.webp) | ![Rule-based recommendations and reproducibility colophon](docs/mitigations.webp) |
 
 **On a phone.** The layout is mobile-first: nothing scrolls sideways or gets cut off, down to 360 px wide.
 
