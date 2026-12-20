@@ -51,7 +51,7 @@ export default function App() {
   return (
     <div className="backdrop min-h-dvh">
       <header className="sticky top-0 z-40 border-b border-line/70 bg-ink/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:h-16 sm:px-6">
           <button onClick={() => setView("setup")} aria-label="SHIFT home"><Logo /></button>
           <div className="flex items-center gap-4 text-xs text-fog">
             <span className="hidden items-center gap-2 sm:inline-flex"><span className={`size-1.5 rounded-full ${meta ? "bg-calm" : "bg-fail"}`} />{meta ? (meta.hosted ? "Engine online · hosted demo" : "Engine online · local") : "Engine offline"}</span>
@@ -61,7 +61,7 @@ export default function App() {
       </header>
       <AnimatePresence>
         {error && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto mt-4 max-w-6xl px-6">
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto mt-4 max-w-6xl px-4 sm:px-6">
             <div role="alert" className="rounded-xl border border-fail/30 bg-fail/5 px-4 py-3 text-sm text-fail">{error}</div>
           </motion.div>
         )}

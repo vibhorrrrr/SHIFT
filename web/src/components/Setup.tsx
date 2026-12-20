@@ -33,9 +33,9 @@ function Drop({ label: text, accept, file, onFile, icon }: { label: string; acce
   const drop = (e: DragEvent) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) onFile(f); };
   return (
     <motion.button type="button" onClick={() => input.current?.click()} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
-      animate={{ scale: over ? 1.02 : 1 }} className={cx("flex w-full items-center gap-4 rounded-xl border border-dashed px-4 py-4 text-left transition-colors", over ? "border-acid bg-acid/5" : file ? "border-calm/40 bg-calm/5" : "border-line-2 hover:border-fog/50")}>
+      animate={{ scale: over ? 1.02 : 1 }} className={cx("flex w-full min-w-0 items-center gap-4 rounded-lg border border-dashed px-4 py-4 text-left transition-colors", over ? "border-acid bg-acid/5" : file ? "border-calm/40 bg-calm/5" : "border-line-2 hover:border-fog/50")}>
       <span className={cx("grid size-10 shrink-0 place-items-center rounded-lg", file ? "bg-calm/15 text-calm" : "bg-panel-2 text-fog")}>{icon}</span>
-      <span className="min-w-0"><span className="block text-sm text-snow">{file ? file.name : text}</span><span className="text-xs text-fog">{file ? `${(file.size / 1024).toFixed(0)} KB · click to replace` : `Drop a file or click · ${accept}`}</span></span>
+      <span className="min-w-0"><span className="block truncate text-sm text-snow">{file ? file.name : text}</span><span className="text-xs text-fog">{file ? `${(file.size / 1024).toFixed(0)} KB · click to replace` : `Drop a file or click · ${accept}`}</span></span>
       <input ref={input} type="file" accept={accept} className="hidden" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
     </motion.button>
   );
@@ -103,14 +103,14 @@ export default function Setup({ meta, onRun }: { meta: Meta; onRun: (r: RunReque
   const toggle = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 pb-24">
-      <section className="grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+    <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+      <section className="grid items-center gap-6 py-10 sm:gap-10 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
         <div>
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }} className="inline-flex items-center gap-2 rounded-full border border-line-2 bg-panel px-3 py-1 text-xs text-fog">
             <span className="size-1.5 animate-pulse rounded-full bg-acid" />{meta.hosted ? "Open source · no external AI APIs · runs locally too" : "Runs locally · no external APIs · offline"}
           </motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.08, ease }} className="mt-6 text-5xl font-semibold leading-[1.02] tracking-[-0.035em] text-snow md:text-6xl">
-            Find where your<br />model <span className="bg-gradient-to-r from-warn via-hot to-fail bg-clip-text text-transparent">breaks</span>.
+          <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.08, ease }} className="mt-6 text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em] text-snow sm:text-5xl md:text-6xl">
+            Find where your<br />model <span className="text-hot">breaks</span>.
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.16, ease }} className="mt-5 max-w-md text-[15px] leading-relaxed text-fog">
             SHIFT generates controlled distribution shifts, re-scores your model under each one and ranks the conditions it fails, with the statistics to back every finding.
@@ -119,11 +119,11 @@ export default function Setup({ meta, onRun }: { meta: Meta; onRun: (r: RunReque
         <BreakingSignal />
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-        <div className="space-y-6">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1.25fr_1fr] [&>*]:min-w-0">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
           <Panel delay={0.1}>
             <PanelHead title="1 · Choose a model to stress" hint="Start with a bundled example, or bring your own dataset and trained model." />
-            <div className="grid gap-3 p-5 sm:grid-cols-3">
+            <div className="grid gap-3 p-4 sm:grid-cols-3 sm:p-5">
               {Object.entries(meta.examples).map(([k, ex]) => (
                 <Spotlight key={k} active={source === k} onClick={() => setSource(k)} className="p-4">
                   <FlaskConical className="size-4 text-acid" />
@@ -142,7 +142,7 @@ export default function Setup({ meta, onRun }: { meta: Meta; onRun: (r: RunReque
             <AnimatePresence initial={false}>
               {upload && (
                 <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.4, ease }} className="overflow-hidden">
-                  <div className="space-y-3 px-5 pb-5">
+                  <div className="space-y-3 px-4 pb-4 sm:px-5 sm:pb-5">
                     <Drop label="Evaluation dataset" accept=".csv,.parquet" file={data} onFile={(f) => { setData(f); setTarget(""); }} icon={<Database className="size-4" />} />
                     <Drop label="Trained model" accept=".joblib,.pkl,.pickle,.pt2,.pt,.pth" file={model} onFile={setModel} icon={<Sparkles className="size-4" />} />
                     {pickle && (
@@ -159,10 +159,10 @@ export default function Setup({ meta, onRun }: { meta: Meta; onRun: (r: RunReque
 
           <Panel delay={0.18}>
             <PanelHead title="2 · Dataset profile" hint="Read straight from the file: types, balance, quality and leakage checks." right={columns.length > 0 && (
-              <select value={target} onChange={(e) => setTarget(e.target.value)} className="rounded-lg border border-line-2 bg-ink px-2 py-1 text-xs text-mist" aria-label="Target column">
+              <select value={target} onChange={(e) => setTarget(e.target.value)} className="w-full rounded-md border border-line-2 bg-ink px-2 py-1.5 text-xs text-mist sm:w-auto" aria-label="Target column">
                 {columns.map((c) => <option key={c} value={c}>target: {c}</option>)}
               </select>)} />
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               {err && <div className="rounded-lg border border-fail/30 bg-fail/5 px-3 py-2 text-xs text-fail">{err}</div>}
               {!prof && !err && <div className="h-24 rounded-xl shimmer" />}
               {prof && <ProfileView key={`${source}-${prof.target}`} p={prof} />}
@@ -172,7 +172,7 @@ export default function Setup({ meta, onRun }: { meta: Meta; onRun: (r: RunReque
 
         <Panel delay={0.26} className="self-start lg:sticky lg:top-24">
           <PanelHead title="3 · Stress configuration" hint="Every scenario is seeded and reproducible." />
-          <div className="space-y-6 p-5">
+          <div className="space-y-6 p-4 sm:p-5">
             <div>
               <div className="mb-2 flex items-baseline justify-between text-xs"><span className="text-mist">Scenario families</span><button className="text-fog hover:text-acid" onClick={() => setFamilies(families.length === meta.families.length ? [] : meta.families)}>{families.length === meta.families.length ? "Clear" : "All"}</button></div>
               <div className="flex flex-wrap gap-2">{meta.families.map((f) => <Chip key={f} on={families.includes(f)} onClick={() => toggle(families, setFamilies, f)}>{label(f)}</Chip>)}</div>
@@ -182,7 +182,7 @@ export default function Setup({ meta, onRun }: { meta: Meta; onRun: (r: RunReque
               <div className="flex gap-2">{meta.levels.map((l) => <Chip key={l} on={levels.includes(l)} onClick={() => toggle(levels, setLevels, l)}>{l}</Chip>)}</div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <label className="text-xs text-mist">Seed<input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} className="num mt-2 w-full rounded-lg border border-line-2 bg-ink px-3 py-2 text-sm text-snow" /></label>
+              <label className="text-xs text-mist">Seed<input type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} className="num mt-2 w-full rounded-md border border-line-2 bg-ink px-3 py-2 text-sm text-snow focus:border-acid/60 focus:outline-none" /></label>
               <label className="text-xs text-mist">Permutation repeats <span className="num text-acid">{repeats}</span>
                 <input type="range" min={1} max={10} value={repeats} onChange={(e) => setRepeats(Number(e.target.value))} className="mt-4 w-full accent-[var(--color-acid)]" /></label>
             </div>

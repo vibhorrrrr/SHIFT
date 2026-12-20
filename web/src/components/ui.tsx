@@ -23,7 +23,7 @@ export const label = (s: string) => s.replace(/_/g, " ");
 
 export function Panel({ className, children, delay = 0 }: { className?: string; children: ReactNode; delay?: number }) {
   return (
-    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay, ease }} className={cx("panel rounded-2xl", className)}>
+    <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay, ease }} className={cx("panel min-w-0 rounded-xl", className)}>
       {children}
     </motion.section>
   );
@@ -31,8 +31,8 @@ export function Panel({ className, children, delay = 0 }: { className?: string; 
 
 export function PanelHead({ title, hint, right }: { title: string; hint?: ReactNode; right?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-      <div><h3 className="text-[13px] font-medium tracking-wide text-snow">{title}</h3>{hint && <p className="mt-0.5 text-xs text-fog">{hint}</p>}</div>
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b border-line px-4 py-3.5 sm:px-5 sm:py-4">
+      <div className="min-w-0"><h3 className="text-[13px] font-medium text-snow">{title}</h3>{hint && <p className="mt-0.5 text-xs leading-relaxed text-fog">{hint}</p>}</div>
       {right}
     </div>
   );
@@ -59,7 +59,7 @@ export function Spotlight({ className, children, onClick, active }: { className?
   return (
     <Tag type={onClick ? "button" : undefined} onMouseMove={move} onClick={onClick} whileHover={{ y: -2 }} whileTap={onClick ? { scale: 0.985 } : undefined}
       transition={{ type: "spring", stiffness: 400, damping: 30 }}
-      className={cx("spotlight panel rounded-2xl text-left transition-colors", active && "!border-acid/60 shadow-[0_0_0_1px_var(--color-acid),0_0_40px_-10px_var(--color-acid)]", className)}>
+      className={cx("spotlight panel rounded-xl text-left transition-colors hover:bg-panel-2", active && "!border-acid/70 !bg-acid/[0.04]", className)}>
       {children}
     </Tag>
   );
@@ -67,8 +67,11 @@ export function Spotlight({ className, children, onClick, active }: { className?
 
 export function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <motion.button type="button" onClick={onClick} whileTap={{ scale: 0.94 }} aria-pressed={on}
-      className={cx("rounded-full border px-3 py-1.5 text-xs transition-colors", on ? "border-acid/50 bg-acid/10 text-acid" : "border-line-2 text-fog hover:border-fog/50 hover:text-mist")}>
+    <motion.button type="button" onClick={onClick} whileTap={{ scale: 0.95 }} aria-pressed={on}
+      className={cx("inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors", on ? "border-line-2 bg-panel-2 text-snow" : "border-line text-fog hover:border-line-2 hover:text-mist")}>
+      <span className={cx("grid size-3.5 place-items-center rounded-[4px] border transition-colors", on ? "border-acid bg-acid text-ink" : "border-line-2")}>
+        {on && <svg viewBox="0 0 12 12" className="size-2.5"><path d="M2.5 6.2 5 8.5 9.5 3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+      </span>
       {children}
     </motion.button>
   );
@@ -90,9 +93,8 @@ export function Segmented<T extends string>({ value, options, onChange, id }: { 
 export function Button({ children, onClick, disabled, variant = "primary", className, type = "button" }: { children: ReactNode; onClick?: () => void; disabled?: boolean; variant?: "primary" | "ghost"; className?: string; type?: "button" | "submit" }) {
   return (
     <motion.button type={type} onClick={onClick} disabled={disabled} whileHover={disabled ? undefined : { y: -1 }} whileTap={disabled ? undefined : { scale: 0.97 }}
-      className={cx("group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-sm font-medium transition-[box-shadow,opacity] disabled:cursor-not-allowed disabled:opacity-40",
-        variant === "primary" ? "bg-acid text-ink shadow-[0_0_0_1px_rgba(200,245,96,.4),0_8px_30px_-8px_rgba(200,245,96,.55)] hover:shadow-[0_0_0_1px_rgba(200,245,96,.6),0_10px_40px_-6px_rgba(200,245,96,.75)]" : "border border-line-2 text-mist hover:border-fog/50 hover:text-snow", className)}>
-      {variant === "primary" && <span aria-hidden className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />}
+      className={cx("group relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+        variant === "primary" ? "bg-acid text-ink shadow-[inset_0_1px_0_rgba(255,255,255,.35)] hover:bg-[#d4fa78]" : "border border-line-2 bg-panel text-mist hover:border-fog/40 hover:bg-panel-2 hover:text-snow", className)}>
       <span className="relative inline-flex items-center gap-2">{children}</span>
     </motion.button>
   );
@@ -100,9 +102,9 @@ export function Button({ children, onClick, disabled, variant = "primary", class
 
 export function Stat({ label, children, hint, tone }: { label: string; children: ReactNode; hint?: ReactNode; tone?: string }) {
   return (
-    <div className="px-5 py-4">
-      <div className="text-[11px] uppercase tracking-[0.14em] text-fog">{label}</div>
-      <div className="mt-2 text-3xl font-medium text-snow" style={tone ? { color: tone } : undefined}>{children}</div>
+    <div className="min-w-0 px-4 py-4 sm:px-5">
+      <div className="text-[11px] uppercase tracking-[0.12em] text-fog">{label}</div>
+      <div className="mt-2 text-2xl font-medium text-snow sm:text-3xl" style={tone ? { color: tone } : undefined}>{children}</div>
       {hint && <div className="mt-1 text-xs text-fog">{hint}</div>}
     </div>
   );

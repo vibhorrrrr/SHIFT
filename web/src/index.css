@@ -8,11 +8,11 @@
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
-  --color-ink: #0a0b0d;
-  --color-panel: #111317;
-  --color-panel-2: #16191e;
-  --color-line: #1f232a;
-  --color-line-2: #2a2f37;
+  --color-ink: #09090b;
+  --color-panel: #0f1013;
+  --color-panel-2: #131418;
+  --color-line: #1d1f24;
+  --color-line-2: #2a2d33;
   --color-fog: #8b93a1;
   --color-mist: #c9ced6;
   --color-snow: #f2f4f7;
@@ -28,7 +28,8 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html { background: var(--color-ink); color: var(--color-mist); -webkit-font-smoothing: antialiased; }
+html { background: var(--color-ink); color: var(--color-mist); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+html, body { overflow-x: clip; }
 body { min-height: 100dvh; }
 ::selection { background: color-mix(in oklab, var(--color-acid) 35%, transparent); color: var(--color-snow); }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
@@ -37,7 +38,7 @@ body { min-height: 100dvh; }
 .backdrop::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
-  background-size: 56px 56px; opacity: .35;
+  background-size: 64px 64px; opacity: .22;
   mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
 }
 .backdrop::after {
@@ -46,13 +47,13 @@ body { min-height: 100dvh; }
 }
 
 /* Panels: hairline border, inner top highlight, soft depth. */
-.panel { background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel)); border: 1px solid var(--color-line);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.4), 0 24px 48px -24px rgba(0,0,0,.6); }
+/* Panels: flat surface, hairline border, a single top highlight. No drop shadows. */
+.panel { background: var(--color-panel); border: 1px solid var(--color-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.03); min-width: 0; }
 
 /* Spotlight border that follows the cursor (set --x/--y from JS). */
 .spotlight { position: relative; isolation: isolate; }
 .spotlight::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; z-index: -1; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--color-acid) 70%, transparent), transparent 60%);
+  background: radial-gradient(220px circle at var(--x, 50%) var(--y, 50%), color-mix(in oklab, var(--color-mist) 45%, transparent), transparent 65%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .spotlight:hover::before { opacity: 1; }
 
