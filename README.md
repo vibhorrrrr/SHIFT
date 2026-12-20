@@ -51,7 +51,7 @@ Frontend development (React, Vite, Tailwind, Motion; design rules in `CLAUDE.md`
 
 **API.** `GET /api/meta`, `POST /api/profile`, `POST /api/run` (streams progress as newline-delimited JSON, then the report), `POST /api/export` (CSV bundle from a report), background `POST /api/jobs` + `GET /api/jobs/{id}` for local use, and a one-shot `POST /stress-test`.
 
-**Deployment.** The live demo runs on Vercel: the built web app is served statically and `api/index.py` runs the same FastAPI app as a Python function (see `vercel.json`). Runs are stateless, so nothing is stored between requests. Results on the demo can differ slightly from a local run because the example models are trained with the host's library versions. For private data, run SHIFT locally.
+**Deployment.** The live demo runs on Vercel: the built web app is served statically and `api/index.py` runs the same FastAPI app as a Python function (see `vercel.json`). Runs are stateless, so nothing is stored between requests. Results on the demo can differ slightly from a local run because the example models are trained with the host's library versions. The hosted demo also counts anonymous page views with Vercel Web Analytics (no cookies, no personal data); uploads are processed in memory and never stored, and running locally collects nothing. For private data, run SHIFT locally.
 
 ## What it does
 
