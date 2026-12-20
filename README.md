@@ -28,6 +28,15 @@ The built web app ships in `web/dist`, so Python is all you need. Pick a bundled
 | **Vulnerable subgroups** | **Mitigations and reproducibility** |
 | ![Subgroup accuracy gaps](docs/subgroups.webp) | ![Rule-based mitigations and reproducibility record](docs/mitigations.webp) |
 
+**On a phone.** The layout is mobile-first: nothing scrolls sideways or gets cut off, down to 360 px wide.
+
+<p>
+  <img src="docs/m-setup.webp" alt="SHIFT on a phone: setup" width="23%" />
+  <img src="docs/m-running.webp" alt="SHIFT on a phone: live progress" width="23%" />
+  <img src="docs/m-results.webp" alt="SHIFT on a phone: breaking point and headline numbers" width="23%" />
+  <img src="docs/m-map.webp" alt="SHIFT on a phone: ranked failures and stress map" width="23%" />
+</p>
+
 Also available:
 
 ```bash
@@ -36,7 +45,7 @@ python cli.py examples/diabetes_test.csv examples/diabetes_model.joblib --target
 python -m pytest -q                   # 13 tests
 ```
 
-Frontend development (React, Vite, Tailwind, Motion): `cd web && npm install && npm run dev` (proxies `/api` to port 8000); `npm run build` refreshes `web/dist`.
+Frontend development (React, Vite, Tailwind, Motion; design rules in `CLAUDE.md`): `cd web && npm install && npm run dev` (proxies `/api` to port 8000); `npm run build` refreshes `web/dist`.
 
 **API.** `GET /api/meta`, `POST /api/profile`, `POST /api/run` (streams progress as newline-delimited JSON, then the report), `POST /api/export` (CSV bundle from a report), background `POST /api/jobs` + `GET /api/jobs/{id}` for local use, and a one-shot `POST /stress-test`.
 
@@ -89,5 +98,5 @@ app.py · cli.py · tests/ · examples/
 ## Limits
 
 - Models must accept the dataset's columns as a DataFrame (scikit-learn pipelines are ideal). PyTorch models receive numeric columns only, with non-numeric values set to 0.
-- Evaluation is capped at 20,000 sampled rows to keep CPU runs fast; feature sensitivity dominates run time on wide datasets (about 50 s for the 30-feature example).
+- Evaluation is capped at 20,000 sampled rows to keep CPU runs fast; feature sensitivity dominates run time on wide datasets. The 30-feature example takes about 18 s on the live demo and 50 s on a laptop CPU.
 - Synthetic shifts approximate real ones; they do not replace monitoring of production data.
